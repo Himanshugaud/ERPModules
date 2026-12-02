@@ -93,7 +93,7 @@ Regression verification: **53 existing frontend tests passed; frontend TypeScrip
 - Coverage uses Chromium desktop/mobile viewport sizes, not physical-device or cross-browser testing. It is not a full accessibility audit.
 - `/core` and `/settings` remain their existing placeholders. Existing visual surfaces include branding, avatars, KPIs, progress bars and the calendar; no new chart/image features were introduced.
 - The 11 Moderate dependency advisories and ExcelJS bundle-size warning are separate from responsive behavior. No unrelated dependency migration was attempted.
-- Nothing was committed or deployed.
+- Released to production as commit `1eaf877` on 2026-12-02. Live files were hash-verified against the release; the audit itself ran against the local frontend with intercepted APIs, not production.
 
 ## Run Locally
 
