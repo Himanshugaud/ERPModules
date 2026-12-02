@@ -5,6 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import ProjectArtifacts from "../components/ProjectArtifacts";
 import CollapsibleCard from "../components/CollapsibleCard";
 import PlanCalendar from "../components/PlanCalendar";
+import ProjectSiteCard from "../components/ProjectSiteCard";
 import { statusBadge, formatDate, formatDateTime, initials } from "../lib/ui";
 
 type ModalMode = "create" | "edit" | "subtask";
@@ -221,6 +222,10 @@ export default function ProjectDetail() {
             </div>
           )}
         </div>
+      </div>
+
+      <div style={{ marginTop: 14 }}>
+        <ProjectSiteCard project={project} onSaved={setProject} />
       </div>
 
       <CollapsibleCard storageKey="artifacts" title="Project Artifacts" subtitle="Documents attached at each stage — requirement, planning, procurement and transport">

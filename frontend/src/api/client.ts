@@ -119,6 +119,10 @@ export interface Project {
   completionPercentage: number;
   budget?: number;
   currencyCode?: string;
+  siteAddress?: string;
+  sitePocName?: string;
+  sitePocPhone?: string;
+  sitePocEmail?: string;
   isArchived: boolean;
   createdAt: string;
   rowVersion: string;
@@ -533,6 +537,12 @@ export const api = {
 
   deleteProject: (id: string) =>
     request<void>(`/projects/${id}`, { method: "DELETE" }),
+
+  updateProjectSite: (id: string, payload: { siteAddress?: string; sitePocName?: string; sitePocPhone?: string; sitePocEmail?: string }) =>
+    request<{ data: Project }>(`/projects/${id}/site`, {
+      method: "PUT",
+      body: JSON.stringify(payload)
+    }).then((r) => r.data),
 
   project: (id: string) => request<{ data: Project }>(`/projects/${id}`).then((r) => r.data),
 

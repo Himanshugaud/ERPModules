@@ -13,6 +13,10 @@ public sealed class CreateProjectRequest
     public DateOnly? PlannedEndDate { get; set; }
     public decimal? Budget { get; set; }
     public string? CurrencyCode { get; set; }
+    public string? SiteAddress { get; set; }
+    public string? SitePocName { get; set; }
+    public string? SitePocPhone { get; set; }
+    public string? SitePocEmail { get; set; }
 }
 
 public sealed class UpdateProjectRequest
@@ -49,6 +53,10 @@ public sealed class ProjectResponse
     public decimal CompletionPercentage { get; set; }
     public decimal? Budget { get; set; }
     public string? CurrencyCode { get; set; }
+    public string? SiteAddress { get; set; }
+    public string? SitePocName { get; set; }
+    public string? SitePocPhone { get; set; }
+    public string? SitePocEmail { get; set; }
     public bool IsArchived { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

@@ -77,6 +77,7 @@ function renderRequirements(requirements, selectedDocuments = null) {
     mergeProjectRequirements,
     filterRequirements,
     formatDate: (date) => date,
+    formatDateTime: (date) => date,
     AttachmentsPanel: "AttachmentsPanel"
   });
   const nodes = [];

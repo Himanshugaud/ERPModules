@@ -69,6 +69,10 @@ public sealed class ProjectService : IProjectService
             PlannedEndDate = request.PlannedEndDate,
             Budget = request.Budget,
             CurrencyCode = request.CurrencyCode,
+            SiteAddress = Clean(request.SiteAddress),
+            SitePocName = Clean(request.SitePocName),
+            SitePocPhone = Clean(request.SitePocPhone),
+            SitePocEmail = Clean(request.SitePocEmail),
             CompletionPercentage = 0,
             CreatedAt = now,
             CreatedBy = _tenant.UserId
@@ -143,6 +147,34 @@ public sealed class ProjectService : IProjectService
         return Map(project);
     }
 
+    public async Task<ProjectResponse> UpdateSiteAsync(Guid projectId, UpdateProjectSiteRequest request, CancellationToken ct = default)
+    {
+        var orgId = _tenant.OrganizationId;
+        var project = await _projects.GetByIdAsync(orgId, projectId, true, ct)
+            ?? throw NotFoundException.For("Project", projectId);
+
+        if (project.IsArchived)
+            throw new ConflictException("Archived projects cannot be modified.");
+
+        project.SiteAddress = Clean(request.SiteAddress);
+        project.SitePocName = Clean(request.SitePocName);
+        project.SitePocPhone = Clean(request.SitePocPhone);
+        project.SitePocEmail = Clean(request.SitePocEmail);
+        project.UpdatedAt = _clock.UtcNow;
+        project.UpdatedBy = _tenant.UserId;
+
+        await _uow.ExecuteInTransactionAsync(async token =>
+        {
+            _audit.Add(EntityTypes.Project, project.Id, AuditActions.Update, null, new { SiteUpdated = true });
+            _outbox.Enqueue(new ProjectUpdated(project.Id) { OrganizationId = orgId });
+            await _uow.SaveChangesAsync(token);
+        }, ct);
+
+        return Map(project);
+    }
+
+    private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
     public async Task DeleteAsync(Guid projectId, CancellationToken ct = default)
     {
         var orgId = _tenant.OrganizationId;
@@ -191,6 +223,10 @@ public sealed class ProjectService : IProjectService
         CompletionPercentage = p.CompletionPercentage,
         Budget = p.Budget,
         CurrencyCode = p.CurrencyCode,
+        SiteAddress = p.SiteAddress,
+        SitePocName = p.SitePocName,
+        SitePocPhone = p.SitePocPhone,
+        SitePocEmail = p.SitePocEmail,
         IsArchived = p.IsArchived,
         CreatedAt = p.CreatedAt,
         UpdatedAt = p.UpdatedAt,

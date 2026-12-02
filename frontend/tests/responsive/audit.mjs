@@ -309,6 +309,7 @@ try {
         }
         for (const expression of modalButtons[routePath] ?? []) {
           const control = page.getByRole("button", { name: expression }).first();
+          await control.waitFor({ state: "visible", timeout: 4000 }).catch(() => {});
           if (!await control.count() || !await control.isEnabled()) {
             record.interactions.push({ name: `dialog:${expression.source}`, passed: false, reason: "Expected enabled dialog control missing" });
             continue;

@@ -146,6 +146,7 @@ public interface IStockTransferRepository
     Task<StockTransfer?> GetAsync(Guid organizationId, Guid id, bool track, CancellationToken ct = default);
     Task<PagedResult<StockTransfer>> ListAsync(Guid organizationId, InventoryDocFilter filter, CancellationToken ct = default);
     Task<bool> NumberExistsAsync(Guid organizationId, string number, CancellationToken ct = default);
+    Task<bool> HasActiveForRequirementAsync(Guid organizationId, Guid materialRequirementId, CancellationToken ct = default);
     Task AddAsync(StockTransfer transfer, CancellationToken ct = default);
 }
 

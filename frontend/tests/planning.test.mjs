@@ -41,6 +41,7 @@ function renderWorkspace({ existing = [], custom = false, api = {} } = {}) {
     requirementXlsxFile: async () => ({ name: "sheet.xlsx" }),
     formatDate: date => date ?? "",
     SheetCreator: "SheetCreator",
+    ProjectSiteCard: "ProjectSiteCard",
     AddMaterialsModal: "AddMaterialsModal"
   });
   function nodes() {

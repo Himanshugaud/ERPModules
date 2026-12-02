@@ -163,6 +163,29 @@ public sealed class ProcurementWorkflowTests
         }
     }
 
+    [Fact]
+    public async Task RequestAlreadySentToTransportCannotBeShippedAgain()
+    {
+        var fixture = new Fixture();
+        var requirementId = Guid.NewGuid();
+        var transfers = new Mock<IStockTransferRepository>();
+        transfers.Setup(repository => repository.HasActiveForRequirementAsync(fixture.OrganizationId, requirementId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        var service = new StockTransferService(transfers.Object, Mock.Of<IWarehouseRepository>(), fixture.Items.Object,
+            Mock.Of<IStockLedger>(), Mock.Of<IProjectStatusAdvancer>(), fixture.Tenant.Object, fixture.Unit.Object,
+            Mock.Of<IAuditWriter>(), Mock.Of<IOutboxWriter>(), fixture.Clock.Object, fixture.Requirements.Object,
+            Mock.Of<IProjectRepository>(), Mock.Of<IStockLevelRepository>());
+
+        var error = await Assert.ThrowsAsync<ConflictException>(() => service.CreateAsync(new CreateStockTransferRequest
+        {
+            MaterialRequirementId = requirementId,
+            FromWarehouseId = Guid.NewGuid(),
+            Lines = new() { new() { ItemId = fixture.ItemId, Qty = 1 } }
+        }));
+
+        Assert.Contains("already been sent to transport", error.Message);
+        transfers.Verify(repository => repository.AddAsync(It.IsAny<StockTransfer>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private sealed class Fixture
     {
         public Guid OrganizationId { get; } = Guid.NewGuid();

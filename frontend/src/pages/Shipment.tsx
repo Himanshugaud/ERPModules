@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, ApiError, type InventoryDocument, type Project, type Warehouse } from "../api/client";
+import { api, ApiError, type InventoryDocument, type InventoryItem, type Project, type Uom, type Warehouse } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import AttachmentsPanel from "../components/AttachmentsPanel";
-import { formatDate } from "../lib/ui";
+import { formatDate, formatDateTime } from "../lib/ui";
 
 export default function Shipment() {
   const { user } = useAuth();
@@ -11,6 +11,8 @@ export default function Shipment() {
   const [transfers, setTransfers] = useState<InventoryDocument[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [items, setItems] = useState<InventoryItem[]>([]);
+  const [uoms, setUoms] = useState<Uom[]>([]);
   const [dispatching, setDispatching] = useState<InventoryDocument | null>(null);
   const [docsFor, setDocsFor] = useState<InventoryDocument | null>(null);
   const [tab, setTab] = useState<"APPROVED" | "DISPATCHED" | "RECEIVED">("APPROVED");
@@ -36,6 +38,8 @@ export default function Shipment() {
   useEffect(() => {
     api.warehouses().then(setWarehouses).catch(() => setWarehouses([]));
     api.projects({ pageSize: 200 }).then((r) => setProjects(r.data)).catch(() => setProjects([]));
+    api.allItems().then((r) => setItems(r.data)).catch(() => setItems([]));
+    api.uoms().then(setUoms).catch(() => setUoms([]));
     load();
   }, []);
 
@@ -76,15 +80,15 @@ export default function Shipment() {
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Shipments">
         <table>
           <thead>
-            <tr><th>Transfer #</th><th>Project</th><th>From</th><th>To (Destination)</th><th>Vehicle &amp; driver</th><th>Lines</th><th>Status</th><th></th></tr>
+            <tr><th>Transfer #</th><th>Project</th><th>From</th><th>To (Destination)</th><th>Vehicle &amp; driver</th><th>Lines</th><th>Created</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {loading ? (
               [...Array(3)].map((_, i) => (
-                <tr key={i}>{[...Array(8)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: j === 0 ? 120 : 90 }} /></td>)}</tr>
+                <tr key={i}>{[...Array(9)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: j === 0 ? 120 : 90 }} /></td>)}</tr>
               ))
             ) : filtered.length === 0 ? (
-              <tr><td colSpan={8}><div className="empty">Nothing here right now.</div></td></tr>
+              <tr><td colSpan={9}><div className="empty">Nothing here right now.</div></td></tr>
             ) : (
               filtered.map((t) => (
                 <tr key={t.id}>
@@ -102,7 +106,12 @@ export default function Shipment() {
                     ) : "—"}
                   </td>
                   <td>{t.lineCount} item{t.lineCount === 1 ? "" : "s"}</td>
-                  <td><span className={`badge ${t.status === "APPROVED" ? "blue" : t.status === "DISPATCHED" ? "amber" : t.status === "RECEIVED" ? "green" : "gray"}`}>{t.status === "APPROVED" ? "AWAITING TRANSPORT" : t.status}</span></td>
+                  <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(t.createdAt)}</td>
+                  <td>
+                    <span className={`badge ${t.status === "APPROVED" ? "blue" : t.status === "DISPATCHED" ? "amber" : t.status === "RECEIVED" ? "green" : "gray"}`}>{t.status === "APPROVED" ? "AWAITING TRANSPORT" : t.status}</span>
+                    {t.dispatchedAt && <div className="cell-code">Dispatched {formatDateTime(t.dispatchedAt)}</div>}
+                    {t.receivedAt && <div className="cell-code">Delivered {formatDateTime(t.receivedAt)}</div>}
+                  </td>
                   <td>
                     <div className="row-actions">
                       {t.status === "APPROVED" && canDispatch && (
@@ -125,6 +134,9 @@ export default function Shipment() {
         <DispatchModal
           transfer={dispatching}
           destination={warehouseName(dispatching.toWarehouseId)}
+          projectName={projectName(dispatching.projectId)}
+          items={items}
+          uoms={uoms}
           onClose={() => setDispatching(null)}
           onDispatched={async () => { setDispatching(null); await load(); }}
         />
@@ -149,7 +161,15 @@ export default function Shipment() {
   );
 }
 
-function DispatchModal(props: { transfer: InventoryDocument; destination: string; onClose: () => void; onDispatched: () => void }) {
+function DispatchModal(props: { transfer: InventoryDocument; destination: string; projectName: string; items: InventoryItem[]; uoms: Uom[]; onClose: () => void; onDispatched: () => void }) {
+  const itemMap = new Map(props.items.map((item) => [item.id, item]));
+  const uomMap = new Map(props.uoms.map((uom) => [uom.id, uom]));
+  const lines = (props.transfer.lines ?? []).map((line) => {
+    const item = itemMap.get(line.itemId);
+    return { ...line, code: item?.code ?? "", name: item?.name ?? "Item no longer available", uom: uomMap.get(line.uomId ?? item?.baseUomId ?? "")?.code ?? "" };
+  });
+  const totals = new Map<string, number>();
+  for (const line of lines) totals.set(line.uom || "units", (totals.get(line.uom || "units") ?? 0) + Number(line.qty));
   const [form, setForm] = useState<Record<string, string>>({
     transporterName: "", vehicleNumber: "", vehicleType: "", driverName: "", driverPhone: "", expectedDeliveryDate: "", dispatchNotes: ""
   });
@@ -181,13 +201,38 @@ function DispatchModal(props: { transfer: InventoryDocument; destination: string
 
   return (
     <div className="modal-overlay">
-      <form className="modal" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
+      <form className="modal" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
-          <div><h3>Arrange transport &amp; dispatch</h3><div className="muted" style={{ fontSize: 13 }}>{props.transfer.number} → {props.destination}</div></div>
+          <div><h3>Arrange transport &amp; dispatch</h3><div className="muted" style={{ fontSize: 13 }}>{props.transfer.number} → {props.destination}{props.projectName !== "—" ? ` · ${props.projectName}` : ""}</div></div>
           <button type="button" className="icon-btn" onClick={props.onClose}>✕</button>
         </div>
         <div className="modal-body">
           {error && <div className="form-error">{error}</div>}
+          <div className="load-list">
+            <div className="load-list-head">
+              <strong>Items to load</strong>
+              <span className="muted" style={{ fontSize: 13 }}>{lines.length} item{lines.length === 1 ? "" : "s"}{totals.size > 0 ? ` · ${[...totals].map(([unit, qty]) => `${Number(qty.toFixed(2))} ${unit}`).join(", ")}` : ""}</span>
+            </div>
+            {lines.length === 0 ? (
+              <div className="muted" style={{ padding: "8px 12px", fontSize: 13 }}>Item details are not available for this shipment.</div>
+            ) : (
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Items to load" style={{ boxShadow: "none" }}>
+                <table>
+                  <thead><tr><th>#</th><th>Item</th><th style={{ textAlign: "right" }}>Qty</th><th>Unit</th></tr></thead>
+                  <tbody>
+                    {lines.map((line, index) => (
+                      <tr key={index}>
+                        <td>{index + 1}</td>
+                        <td><div className="cell-title">{line.name}</div>{line.code && <div className="cell-code">{line.code}</div>}</td>
+                        <td style={{ textAlign: "right" }}>{Number(line.qty)}</td>
+                        <td>{line.uom || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
           <div className="row2">
             <div className="field"><label>Vehicle number *</label><input value={form.vehicleNumber} onChange={(e) => set("vehicleNumber", e.target.value)} required maxLength={30} placeholder="e.g. MH12AB1234" /></div>
             <div className="field"><label>Vehicle type</label>
@@ -205,6 +250,17 @@ function DispatchModal(props: { transfer: InventoryDocument; destination: string
             <div className="field"><label>Expected delivery</label><input type="date" value={form.expectedDeliveryDate} onChange={(e) => set("expectedDeliveryDate", e.target.value)} /></div>
           </div>
           <div className="field"><label>Notes</label><textarea rows={2} value={form.dispatchNotes} onChange={(e) => set("dispatchNotes", e.target.value)} maxLength={500} placeholder="LR no., e-way bill no., loading instructions…" /></div>
+          <div className="load-docs">
+            <strong>Transport documents</strong>
+            {props.transfer.projectId ? (
+              <>
+                <div className="muted" style={{ fontSize: 12, margin: "2px 0 8px" }}>Upload the LR copy, e-way bill or challan. Files upload straight away and are stored with the project.</div>
+                <AttachmentsPanel projectId={props.transfer.projectId} defaultCategory="TRANSPORT" />
+              </>
+            ) : (
+              <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>This shipment is not linked to a project, so documents cannot be stored with it.</div>
+            )}
+          </div>
         </div>
         <div className="modal-foot">
           <button type="button" className="btn" onClick={props.onClose}>Cancel</button>

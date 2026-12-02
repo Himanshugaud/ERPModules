@@ -4,7 +4,8 @@ import { api, ApiError, type Lookup, type Client, type Project } from "../api/cl
 import { useAuth } from "../auth/AuthContext";
 import AttachmentsPanel, { uploadableCategories } from "../components/AttachmentsPanel";
 import RequirementFiles from "../components/RequirementFiles";
-import { formatDate } from "../lib/ui";
+import { SiteFields, sitePayload, type SiteValues } from "../components/ProjectSiteCard";
+import { formatDate, formatDateTime } from "../lib/ui";
 
 // Moves the draft's documents into the new project's "Requirement Attachments" folder.
 async function adoptDraftFiles(projectId: string, draftId: string): Promise<void> {
@@ -38,6 +39,10 @@ interface Requirement {
   projectStatusCode?: string;
   projectStatusName?: string;
   isProjectRecord?: boolean;
+  siteAddress?: string;
+  pocName?: string;
+  pocPhone?: string;
+  pocEmail?: string;
   createdAt: string;
 }
 
@@ -89,6 +94,10 @@ function mergeProjectRequirements(reqs: Requirement[], projects: Project[], stat
       projectStatusCode: projectStatus?.code,
       projectStatusName: projectStatus?.name,
       isProjectRecord: true,
+      siteAddress: project.siteAddress,
+      pocName: project.sitePocName,
+      pocPhone: project.sitePocPhone,
+      pocEmail: project.sitePocEmail,
       createdAt: project.createdAt
     };
   });
@@ -194,21 +203,23 @@ export default function Requirements() {
       <div className="table-wrap">
         <table>
           <thead>
-            <tr><th>Requirement</th><th>Client</th><th>Priority</th><th>Target Date</th><th>Status</th><th></th></tr>
+            <tr><th>Requirement</th><th>Client</th><th>Priority</th><th>Target Date</th><th>Created</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {filteredRows.length === 0 ? (
-              <tr><td colSpan={6}><div className="empty">{rows.length === 0 ? "No requirements yet. Capture your first client requirement." : "No requirements match these filters."}</div></td></tr>
+              <tr><td colSpan={7}><div className="empty">{rows.length === 0 ? "No requirements yet. Capture your first client requirement." : "No requirements match these filters."}</div></td></tr>
             ) : (
               filteredRows.map((r) => (
                 <tr key={r.id}>
                   <td>
                     <div className="cell-title">{r.title}</div>
                     <div className="cell-code" style={{ maxWidth: 320, whiteSpace: "normal" }}>{r.description}</div>
+                    {r.siteAddress && <div className="cell-code" style={{ maxWidth: 320, whiteSpace: "normal" }}>Site: {r.siteAddress}{r.pocName ? ` · ${r.pocName}` : ""}{r.pocPhone ? ` ${r.pocPhone}` : ""}</div>}
                   </td>
                   <td>{r.clientName || "—"}</td>
                   <td>{r.priority}</td>
                   <td>{formatDate(r.targetDate)}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(r.createdAt)}</td>
                   <td><span className={`badge ${r.status === "CONVERTED" ? "green" : "blue"}`}>{r.projectStatusName ?? (r.status === "CONVERTED" ? "Converted" : "New")}</span></td>
                   <td>
                     <div className="row-actions">
@@ -324,6 +335,12 @@ function RequirementWizard(props: {
     budget: props.initial?.budget ?? "",
     targetDate: props.initial?.targetDate ?? ""
   });
+  const [site, setSite] = useState<SiteValues>({
+    siteAddress: props.initial?.siteAddress ?? "",
+    pocName: props.initial?.pocName ?? "",
+    pocPhone: props.initial?.pocPhone ?? "",
+    pocEmail: props.initial?.pocEmail ?? ""
+  });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -347,6 +364,10 @@ function RequirementWizard(props: {
       priority: form.priority,
       budget: form.budget,
       targetDate: form.targetDate,
+      siteAddress: site.siteAddress.trim() || undefined,
+      pocName: site.pocName.trim() || undefined,
+      pocPhone: site.pocPhone.trim() || undefined,
+      pocEmail: site.pocEmail.trim() || undefined,
       status: "NEW",
       createdAt: props.initial?.createdAt ?? new Date().toISOString()
     };
@@ -376,7 +397,8 @@ function RequirementWizard(props: {
         priorityId: pickPriorityId(props.priorities, form.priority),
         plannedEndDate: form.targetDate || undefined,
         budget: form.budget ? Number(form.budget) : undefined,
-        currencyCode: "INR"
+        currencyCode: "INR",
+        ...sitePayload(site)
       });
       if (canAttach) await adoptDraftFiles(project.id, draftId);
       savedRef.current = true;
@@ -433,6 +455,8 @@ function RequirementWizard(props: {
                 <label>Estimated Budget</label>
                 <input type="number" value={form.budget} onChange={(e) => set("budget", e.target.value)} placeholder="0" />
               </div>
+              <SiteFields value={site} onChange={setSite} />
+              <div className="muted" style={{ fontSize: 12, margin: "-6px 0 14px" }}>Optional now. The destination address and contact can be added or changed later from the project or Planning.</div>
               {canAttach && (
                 <div className="field">
                   <label>Attachments</label>
@@ -456,6 +480,10 @@ function RequirementWizard(props: {
                 <div className="meta-item"><div className="meta-label">Priority</div><div className="meta-value">{form.priority}</div></div>
                 <div className="meta-item"><div className="meta-label">Target Date</div><div className="meta-value">{formatDate(form.targetDate)}</div></div>
                 <div className="meta-item"><div className="meta-label">Budget</div><div className="meta-value">{form.budget ? `INR ${Number(form.budget).toLocaleString()}` : "—"}</div></div>
+                <div className="meta-item" style={{ gridColumn: "1 / -1" }}><div className="meta-label">Site / destination address</div><div className="meta-value">{site.siteAddress || "—"}</div></div>
+                <div className="meta-item"><div className="meta-label">Site contact</div><div className="meta-value">{site.pocName || "—"}</div></div>
+                <div className="meta-item"><div className="meta-label">Phone</div><div className="meta-value">{site.pocPhone || "—"}</div></div>
+                <div className="meta-item"><div className="meta-label">Email</div><div className="meta-value">{site.pocEmail || "—"}</div></div>
               </div>
               {form.description && (
                 <div style={{ marginTop: 12 }}>
@@ -510,7 +538,8 @@ function ConvertModal(props: {
         priorityId: pickPriorityId(props.priorities, r.priority),
         plannedEndDate: r.targetDate || undefined,
         budget: r.budget ? Number(r.budget) : undefined,
-        currencyCode: "INR"
+        currencyCode: "INR",
+        ...sitePayload({ siteAddress: r.siteAddress ?? "", pocName: r.pocName ?? "", pocPhone: r.pocPhone ?? "", pocEmail: r.pocEmail ?? "" })
       });
       if (canAttach) await adoptDraftFiles(project.id, r.id);
       props.onConverted(project.id);

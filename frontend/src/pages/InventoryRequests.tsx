@@ -22,6 +22,7 @@ export default function InventoryRequests() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [users, setUsers] = useState<UserItem[]>([]);
   const [stock, setStock] = useState<StockLevel[]>([]);
+  const [sentToTransport, setSentToTransport] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState("SUBMITTED");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -46,12 +47,15 @@ export default function InventoryRequests() {
     setLoading(true);
     setError(null);
     try {
-      const [res, stockResult] = await Promise.all([
+      const [res, stockResult, transfers] = await Promise.all([
         api.materialRequirements({ status: status || undefined, pageSize: 100 }),
-        api.allStock()
+        api.allStock(),
+        api.allStockTransfers()
       ]);
       setRequirements(res.data);
       setStock(stockResult);
+      // A rejected or cancelled transfer is not a live hand-over, so the request can be sent again.
+      setSentToTransport(new Set(transfers.filter((t) => t.materialRequirementId && t.status !== "REJECTED" && t.status !== "CANCELLED").map((t) => t.materialRequirementId as string)));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unable to load material requests.");
     } finally {
@@ -69,7 +73,7 @@ export default function InventoryRequests() {
   useEffect(() => { load(); }, [status]);
 
   // Approval is part of the action now: a new request is approved as it is arranged or ordered.
-  const canShip = (r: MaterialRequirement) => canArrange && (r.status !== "SUBMITTED" || canApprove);
+  const canShip = (r: MaterialRequirement) => canArrange && !sentToTransport.has(r.id) && (r.status !== "SUBMITTED" || canApprove);
   const canOrder = (r: MaterialRequirement) => canConvert && (r.status !== "SUBMITTED" || canApprove);
   const isOpen = (r: MaterialRequirement) => r.status === "SUBMITTED" || r.status === "APPROVED" || r.status === "CONVERTED";
 
@@ -97,15 +101,15 @@ export default function InventoryRequests() {
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Material requests">
         <table>
           <thead>
-            <tr><th>Req #</th><th>Project</th><th>Destination</th><th>Priority</th><th>Materials</th><th>Required</th><th>Status</th><th></th></tr>
+            <tr><th>Req #</th><th>Project</th><th>Destination</th><th>Priority</th><th>Materials</th><th>Required</th><th>Requested</th><th>Status</th><th></th></tr>
           </thead>
           <tbody>
             {loading ? (
               [...Array(3)].map((_, i) => (
-                <tr key={i}>{[...Array(8)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: j === 0 ? 120 : 90 }} /></td>)}</tr>
+                <tr key={i}>{[...Array(9)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: j === 0 ? 120 : 90 }} /></td>)}</tr>
               ))
             ) : requirements.length === 0 ? (
-              <tr><td colSpan={8}><div className="empty">Nothing here. New estimates from Planning will show up automatically.</div></td></tr>
+              <tr><td colSpan={9}><div className="empty">Nothing here. New estimates from Planning will show up automatically.</div></td></tr>
             ) : (
               requirements.map((r) => (
                 <tr key={r.id} className="clickable" onClick={() => setViewing(r)}>
@@ -118,6 +122,7 @@ export default function InventoryRequests() {
                   <td>{r.priority}</td>
                   <td className="muted">{r.lines.length} material{r.lines.length === 1 ? "" : "s"}</td>
                   <td>{formatDate(r.requiredDate)}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(r.createdAt)}</td>
                   <td><span className={`badge ${r.status === "SUBMITTED" ? "blue" : r.status === "APPROVED" ? "green" : r.status === "REJECTED" ? "red" : "gray"}`}>{r.status}</span></td>
                   <td>
                     <div className="row-actions">
@@ -127,6 +132,7 @@ export default function InventoryRequests() {
                       {isOpen(r) && canShip(r) && (
                         <button className="btn btn-sm primary" onClick={(e) => { e.stopPropagation(); setArranging(r); }}>Ready to Ship</button>
                       )}
+                      {sentToTransport.has(r.id) && <span className="badge green" title="A shipment for this request is already with the Transport team">Sent to transport</span>}
                     </div>
                   </td>
                 </tr>

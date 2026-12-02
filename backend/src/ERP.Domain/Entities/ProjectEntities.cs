@@ -46,6 +46,10 @@ public class Project
     public decimal CompletionPercentage { get; set; }
     public decimal? Budget { get; set; }
     public string? CurrencyCode { get; set; }
+    public string? SiteAddress { get; set; }
+    public string? SitePocName { get; set; }
+    public string? SitePocPhone { get; set; }
+    public string? SitePocEmail { get; set; }
     public bool IsArchived { get; set; }
     public bool IsDeleted { get; set; }
     public DateTime? DeletedAt { get; set; }

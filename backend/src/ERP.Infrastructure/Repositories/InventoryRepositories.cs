@@ -1,4 +1,5 @@
 using ERP.Application.Abstractions;
+using ERP.Domain.Constants;
 using ERP.Domain.Entities;
 using ERP.Infrastructure.Persistence;
 using ERP.Shared.Pagination;
@@ -316,6 +317,9 @@ public sealed class StockTransferRepository : IStockTransferRepository
 
     public Task<bool> NumberExistsAsync(Guid organizationId, string number, CancellationToken ct = default) =>
         _db.StockTransfers.AnyAsync(t => t.OrganizationId == organizationId && t.TransferNumber == number, ct);
+
+    public Task<bool> HasActiveForRequirementAsync(Guid organizationId, Guid materialRequirementId, CancellationToken ct = default) =>
+        _db.StockTransfers.AnyAsync(t => t.OrganizationId == organizationId && t.MaterialRequirementId == materialRequirementId && t.Status != TransferStatuses.Cancelled, ct);
 
     public async Task AddAsync(StockTransfer transfer, CancellationToken ct = default) => await _db.StockTransfers.AddAsync(transfer, ct);
 }

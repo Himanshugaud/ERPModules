@@ -72,6 +72,10 @@ public sealed class ProjectConfiguration : IEntityTypeConfiguration<Project>
         b.Property(x => x.CompletionPercentage).HasColumnType("decimal(5,2)");
         b.Property(x => x.Budget).HasColumnType("decimal(19,4)");
         b.Property(x => x.CurrencyCode).HasColumnType("char(3)");
+        b.Property(x => x.SiteAddress).HasMaxLength(500);
+        b.Property(x => x.SitePocName).HasMaxLength(150);
+        b.Property(x => x.SitePocPhone).HasMaxLength(30);
+        b.Property(x => x.SitePocEmail).HasMaxLength(254);
         b.Property(x => x.RowVersion).IsRowVersion();
         b.HasQueryFilter(x => !x.IsDeleted);
     }

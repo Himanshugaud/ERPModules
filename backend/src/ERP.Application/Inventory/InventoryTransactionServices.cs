@@ -468,6 +468,9 @@ public sealed class StockTransferService : IStockTransferService
     public async Task<InventoryDocumentResponse> CreateAsync(CreateStockTransferRequest request, CancellationToken ct = default)
     {
         var orgId = _tenant.OrganizationId;
+        if (request.MaterialRequirementId.HasValue &&
+            await _transfers.HasActiveForRequirementAsync(orgId, request.MaterialRequirementId.Value, ct))
+            throw new ConflictException("This request has already been sent to transport.");
         if (request.MaterialRequirementId.HasValue)
             await RequireAvailableStockAsync(request.FromWarehouseId,
                 request.Lines.Select(line => (line.ItemId, line.Qty)), ct);

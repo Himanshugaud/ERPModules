@@ -42,7 +42,7 @@ export default function SheetCreator({ project, catalog, warehouses, asDraft, ty
   const [blockName, setBlockName] = useState(parsed?.header.blockName ?? replace?.blockName ?? "");
   const [blockSize, setBlockSize] = useState(parsed?.header.blockSize ?? replace?.blockSize ?? "");
   const [destination, setDestination] = useState(
-    parsed?.header.destination ?? replace?.destinationAddress ?? siteWarehouses[0]?.name ?? ""
+    parsed?.header.destination ?? replace?.destinationAddress ?? project.siteAddress ?? siteWarehouses[0]?.name ?? ""
   );
   const [warehouseId, setWarehouseId] = useState(replace?.warehouseId ?? "");
   const validPriority = (p?: string) => (p && ["LOW", "MEDIUM", "HIGH", "URGENT"].includes(p.toUpperCase()) ? p.toUpperCase() : undefined);
