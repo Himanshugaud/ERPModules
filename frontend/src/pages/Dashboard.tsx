@@ -90,6 +90,7 @@ export default function Dashboard() {
         ) : recent.length === 0 ? (
           <div className="empty">No projects yet.</div>
         ) : (
+          <div className="table-scroll" role="region" aria-label="Recent projects" tabIndex={0}>
           <table>
             <thead>
               <tr><th>Project</th><th>Status</th><th>Progress</th><th>Due Date</th></tr>
@@ -117,6 +118,7 @@ export default function Dashboard() {
               })}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </>

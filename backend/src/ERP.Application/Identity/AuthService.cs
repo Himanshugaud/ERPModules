@@ -27,17 +27,26 @@ public sealed class AuthService : IAuthService
     public async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         var org = await _orgs.GetByCodeAsync(request.OrganizationCode, ct);
-        if (org is null || org.Status != "ACTIVE")
-            throw new UnauthorizedException("Invalid organization or credentials.");
+        if (org is null)
+            throw new UnauthorizedException("Organization code is incorrect.");
+        if (org.Status != "ACTIVE")
+            throw new UnauthorizedException("Organization is inactive. Contact your administrator.");
 
         var user = request.Email.Contains('@')
             ? await _users.GetByEmailAsync(org.Id, request.Email, ct)
             : await _users.GetByUsernameAsync(org.Id, request.Email, ct);
-        if (user is null || user.Status != "ACTIVE")
-            throw new UnauthorizedException("Invalid organization or credentials.");
-        if (string.IsNullOrEmpty(user.PasswordHash) ||
-            string.IsNullOrEmpty(request.Password) || !PasswordSecurity.Verify(request.Password, user.PasswordHash))
-            throw new UnauthorizedException("Invalid organization or credentials.");
+        if (user is null)
+            throw new UnauthorizedException(request.Email.Contains('@')
+                ? "Email is not registered with this organization."
+                : "Username is not registered with this organization.");
+        if (user.Status != "ACTIVE")
+            throw new UnauthorizedException("Your account is inactive. Contact your administrator.");
+        if (string.IsNullOrEmpty(request.Password))
+            throw new UnauthorizedException("Password is required.");
+        if (string.IsNullOrEmpty(user.PasswordHash))
+            throw new UnauthorizedException("A password has not been assigned to this account. Contact your administrator.");
+        if (!PasswordSecurity.Verify(request.Password, user.PasswordHash))
+            throw new UnauthorizedException("Password is incorrect.");
 
         var roles = await _users.GetRoleNamesAsync(user.Id, ct);
         var permissions = await _users.GetPermissionCodesAsync(user.Id, ct);

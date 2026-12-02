@@ -68,7 +68,7 @@ export default function Planning() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Project planning">
         <table>
           <thead>
             <tr><th>Project</th><th>Status</th><th>Planned End</th><th>Budget</th><th></th></tr>
@@ -253,7 +253,7 @@ function MaterialsEstimateModal(props: { project: Project; warehouses: Warehouse
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 960, width: "96vw" }}>
         <div className="modal-head">
           <div>
@@ -290,7 +290,7 @@ function MaterialsEstimateModal(props: { project: Project; warehouses: Warehouse
           ) : requirements.length === 0 ? (
             <div className="empty">No requirement sheets yet. Create one per material type (structure, plumbing, electrical…) or import an Excel sheet, then publish the plan to send it to Supply Chain.</div>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Material estimates">
               <table>
                 <thead><tr><th>Sheet</th><th>Ship to</th><th>Priority</th><th>Items</th><th>Status</th><th>Required</th><th></th></tr></thead>
                 <tbody>
@@ -490,7 +490,7 @@ function AddMaterialsModal(props: { project: Project; asDraft: boolean; warehous
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 780 }}>
         <div className="modal-head">
           <h3>Add Materials · {props.project.name}</h3>
@@ -537,7 +537,7 @@ function AddMaterialsModal(props: { project: Project; asDraft: boolean; warehous
           <label style={{ fontSize: 13, fontWeight: 600 }}>
             Materials (from item master) {filledCount > 0 && <span className="muted" style={{ fontWeight: 400 }}>· {filledCount} added</span>}
           </label>
-          <div className="lines-editor">
+          <div className="lines-editor" role="region" aria-label="Material line items" tabIndex={0}>
             <div className="lines-editor-head">
               <span></span>
               <span>Item</span>

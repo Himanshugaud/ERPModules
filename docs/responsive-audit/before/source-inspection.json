@@ -1,0 +1,638 @@
+[
+  {
+    "file": "frontend/src/api/client.ts",
+    "lines": 803,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/App.tsx",
+    "lines": 65,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/auth/AuthContext.tsx",
+    "lines": 82,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/components/AccessRoute.tsx",
+    "lines": 19,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/components/AppShell.tsx",
+    "lines": 166,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/components/AttachmentsPanel.tsx",
+    "lines": 173,
+    "constraints": [
+      {
+        "line": 142,
+        "property": "height",
+        "value": "40"
+      },
+      {
+        "line": 154,
+        "property": "minWidth",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/components/CollapsibleCard.tsx",
+    "lines": 53,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/components/PlanCalendar.tsx",
+    "lines": 215,
+    "constraints": [
+      {
+        "line": 102,
+        "property": "maxWidth",
+        "value": "460"
+      },
+      {
+        "line": 177,
+        "property": "maxWidth",
+        "value": "520"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/components/ProjectArtifacts.tsx",
+    "lines": 90,
+    "constraints": [
+      {
+        "line": 41,
+        "property": "height",
+        "value": "60"
+      },
+      {
+        "line": 69,
+        "property": "minWidth",
+        "value": "0"
+      },
+      {
+        "line": 71,
+        "property": "minWidth",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/components/ProtectedRoute.tsx",
+    "lines": 10,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/components/RequirementFiles.tsx",
+    "lines": 143,
+    "constraints": [
+      {
+        "line": 106,
+        "property": "height",
+        "value": "36"
+      },
+      {
+        "line": 113,
+        "property": "minWidth",
+        "value": "0"
+      },
+      {
+        "line": 115,
+        "property": "minWidth",
+        "value": "0"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/components/SheetCreator.tsx",
+    "lines": 269,
+    "constraints": [
+      {
+        "line": 156,
+        "property": "maxWidth",
+        "value": "980"
+      },
+      {
+        "line": 156,
+        "property": "width",
+        "value": "\"96vw\""
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/lib/sheetExcel.ts",
+    "lines": 406,
+    "constraints": [
+      {
+        "line": 9,
+        "property": "width",
+        "value": "28"
+      },
+      {
+        "line": 10,
+        "property": "width",
+        "value": "16"
+      },
+      {
+        "line": 11,
+        "property": "width",
+        "value": "56"
+      },
+      {
+        "line": 12,
+        "property": "width",
+        "value": "8"
+      },
+      {
+        "line": 13,
+        "property": "width",
+        "value": "10"
+      },
+      {
+        "line": 14,
+        "property": "width",
+        "value": "32"
+      },
+      {
+        "line": 25,
+        "property": "width",
+        "value": "c.width"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/lib/ui.ts",
+    "lines": 83,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/main.tsx",
+    "lines": 11,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/pages/Clients.tsx",
+    "lines": 209,
+    "constraints": [
+      {
+        "line": 59,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 59,
+        "property": "width",
+        "value": "j === 0 ? 160 : 90"
+      },
+      {
+        "line": 88,
+        "property": "width",
+        "value": "52"
+      },
+      {
+        "line": 88,
+        "property": "height",
+        "value": "52"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Dashboard.tsx",
+    "lines": 127,
+    "constraints": [
+      {
+        "line": 77,
+        "property": "width",
+        "value": "48"
+      },
+      {
+        "line": 77,
+        "property": "height",
+        "value": "24"
+      },
+      {
+        "line": 112,
+        "property": "width",
+        "value": "`${pct}%`"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Employees.tsx",
+    "lines": 392,
+    "constraints": [
+      {
+        "line": 72,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 72,
+        "property": "width",
+        "value": "j === 0 ? 160 : 90"
+      },
+      {
+        "line": 106,
+        "property": "width",
+        "value": "52"
+      },
+      {
+        "line": 106,
+        "property": "height",
+        "value": "52"
+      },
+      {
+        "line": 228,
+        "property": "gridTemplateColumns",
+        "value": "\"repeat(2, minmax(0, 1fr))\""
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/InventoryItems.tsx",
+    "lines": 406,
+    "constraints": [
+      {
+        "line": 176,
+        "property": "height",
+        "value": "16"
+      },
+      {
+        "line": 176,
+        "property": "width",
+        "value": "260"
+      },
+      {
+        "line": 195,
+        "property": "width",
+        "value": "150"
+      },
+      {
+        "line": 195,
+        "property": "width",
+        "value": "70"
+      },
+      {
+        "line": 195,
+        "property": "width",
+        "value": "130"
+      },
+      {
+        "line": 195,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 195,
+        "property": "width",
+        "value": "70"
+      },
+      {
+        "line": 262,
+        "property": "maxWidth",
+        "value": "460"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/InventoryRequests.tsx",
+    "lines": 660,
+    "constraints": [
+      {
+        "line": 105,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 105,
+        "property": "width",
+        "value": "j === 0 ? 120 : 90"
+      },
+      {
+        "line": 254,
+        "property": "maxWidth",
+        "value": "840"
+      },
+      {
+        "line": 341,
+        "property": "height",
+        "value": "40"
+      },
+      {
+        "line": 433,
+        "property": "width",
+        "value": "\"min(820px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 473,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 583,
+        "property": "width",
+        "value": "\"min(760px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 611,
+        "property": "height",
+        "value": "60"
+      },
+      {
+        "line": 632,
+        "property": "width",
+        "value": "90"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/InventoryStock.tsx",
+    "lines": 624,
+    "constraints": [
+      {
+        "line": 372,
+        "property": "width",
+        "value": "\"min(860px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 440,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 442,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 490,
+        "property": "width",
+        "value": "80"
+      },
+      {
+        "line": 491,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 492,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 564,
+        "property": "maxWidth",
+        "value": "640"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/InventorySuppliers.tsx",
+    "lines": 141,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/pages/InventoryWarehouses.tsx",
+    "lines": 134,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/pages/Login.tsx",
+    "lines": 66,
+    "constraints": [
+      {
+        "line": 57,
+        "property": "width",
+        "value": "\"100%\""
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Placeholder.tsx",
+    "lines": 19,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/pages/Planning.tsx",
+    "lines": 581,
+    "constraints": [
+      {
+        "line": 79,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 79,
+        "property": "width",
+        "value": "j === 0 ? 200 : 90"
+      },
+      {
+        "line": 257,
+        "property": "maxWidth",
+        "value": "960"
+      },
+      {
+        "line": 257,
+        "property": "width",
+        "value": "\"96vw\""
+      },
+      {
+        "line": 289,
+        "property": "height",
+        "value": "60"
+      },
+      {
+        "line": 494,
+        "property": "maxWidth",
+        "value": "780"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Production.tsx",
+    "lines": 323,
+    "constraints": [
+      {
+        "line": 287,
+        "property": "maxWidth",
+        "value": "620"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Profile.tsx",
+    "lines": 165,
+    "constraints": [
+      {
+        "line": 58,
+        "property": "width",
+        "value": "64"
+      },
+      {
+        "line": 58,
+        "property": "height",
+        "value": "64"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/ProjectDetail.tsx",
+    "lines": 596,
+    "constraints": [
+      {
+        "line": 203,
+        "property": "maxWidth",
+        "value": "320"
+      },
+      {
+        "line": 205,
+        "property": "width",
+        "value": "`${pct}%`"
+      },
+      {
+        "line": 250,
+        "property": "minWidth",
+        "value": "82"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Projects.tsx",
+    "lines": 434,
+    "constraints": [
+      {
+        "line": 201,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 201,
+        "property": "width",
+        "value": "j === 0 ? 180 : 90"
+      },
+      {
+        "line": 237,
+        "property": "width",
+        "value": "`${pct}%`"
+      },
+      {
+        "line": 269,
+        "property": "maxWidth",
+        "value": "900"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/PurchaseOrders.tsx",
+    "lines": 414,
+    "constraints": [
+      {
+        "line": 153,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 153,
+        "property": "width",
+        "value": "90"
+      },
+      {
+        "line": 189,
+        "property": "width",
+        "value": "\"min(760px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 294,
+        "property": "width",
+        "value": "\"min(760px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 316,
+        "property": "maxWidth",
+        "value": "400"
+      },
+      {
+        "line": 319,
+        "property": "width",
+        "value": "100"
+      },
+      {
+        "line": 361,
+        "property": "width",
+        "value": "\"min(820px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 374,
+        "property": "width",
+        "value": "110"
+      },
+      {
+        "line": 375,
+        "property": "width",
+        "value": "90"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Requirements.tsx",
+    "lines": 558,
+    "constraints": [
+      {
+        "line": 207,
+        "property": "maxWidth",
+        "value": "320"
+      },
+      {
+        "line": 260,
+        "property": "width",
+        "value": "\"min(640px, calc(100vw - 40px))\""
+      },
+      {
+        "line": 392,
+        "property": "maxWidth",
+        "value": "640"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/pages/Shipment.tsx",
+    "lines": 217,
+    "constraints": [
+      {
+        "line": 84,
+        "property": "height",
+        "value": "14"
+      },
+      {
+        "line": 84,
+        "property": "width",
+        "value": "j === 0 ? 120 : 90"
+      },
+      {
+        "line": 135,
+        "property": "maxWidth",
+        "value": "640"
+      },
+      {
+        "line": 184,
+        "property": "maxWidth",
+        "value": "560"
+      }
+    ]
+  },
+  {
+    "file": "frontend/src/styles.css",
+    "lines": 404,
+    "constraints": []
+  },
+  {
+    "file": "frontend/src/vite-env.d.ts",
+    "lines": 2,
+    "constraints": []
+  }
+]

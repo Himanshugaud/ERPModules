@@ -1,0 +1,55 @@
+{
+  "phase": "device-sizes",
+  "baseUrl": "http://localhost:5173",
+  "routes": 19,
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    1024,
+    1366,
+    1440,
+    1920
+  ],
+  "cases": 152,
+  "screenshots": 840,
+  "majorFailures": 0,
+  "executionErrors": 0,
+  "interactionFailures": 0,
+  "smallTouchTargets": 0,
+  "viewports": [
+    {
+      "width": 320,
+      "height": 720
+    },
+    {
+      "width": 375,
+      "height": 812
+    },
+    {
+      "width": 430,
+      "height": 932
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

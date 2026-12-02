@@ -59,6 +59,7 @@ export default function PlanCalendar({ projectId, canEdit, users = [], onChanged
 
       {error && <div className="form-error">{error}</div>}
 
+      <div className="table-scroll calendar-scroll" role="region" aria-label="Monthly plan calendar" tabIndex={0}>
       <div className="cal-grid">
         {WEEKDAYS.map((w) => <div key={w} className="cal-dow">{w}</div>)}
         {days.map((d) => {
@@ -90,13 +91,14 @@ export default function PlanCalendar({ projectId, canEdit, users = [], onChanged
           );
         })}
       </div>
+      </div>
 
       <div className="cal-legend">
         {TYPES.map((t) => <span key={t} className={`cal-chip type-${t}`}>{label(t)}</span>)}
       </div>
 
       {dayView && (
-        <div className="modal-overlay" onClick={() => setDayView(null)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head"><h3>{new Date(dayView + "T00:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h3>
               <button className="icon-btn" onClick={() => setDayView(null)}>✕</button></div>
@@ -171,7 +173,7 @@ function EntryModal(props: {
 
   const ro = !props.canEdit;
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(x) => x.stopPropagation()} onSubmit={save} style={{ maxWidth: 520 }}>
         <div className="modal-head">
           <h3>{e ? (ro ? "Plan item" : "Edit plan item") : "New plan item"}</h3>

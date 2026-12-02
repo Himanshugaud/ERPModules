@@ -180,7 +180,7 @@ export default function Projects() {
         </div>
       )}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Projects portfolio">
         <table>
           <thead>
             <tr>
@@ -265,7 +265,7 @@ export default function Projects() {
       </div>
 
       {attachFor && (
-        <div className="modal-overlay" onClick={() => setAttachFor(null)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: 900 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
@@ -348,7 +348,7 @@ function CreateProjectModal(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>Create Project</h3>

@@ -75,7 +75,7 @@ export default function Production() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Production records">
         {tab === "fabrication" ? (
           <table>
             <thead><tr><th>WO #</th><th>Item to fabricate</th><th>Qty</th><th>For project</th><th>Needed by</th><th>Status</th><th></th></tr></thead>
@@ -171,7 +171,7 @@ function WorkOrderModal(props: { items: InventoryItem[]; warehouses: Warehouse[]
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head"><h3>New Work Order</h3><button type="button" className="icon-btn" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">
@@ -227,7 +227,7 @@ function CompleteModal(props: { wo: WorkOrder; onClose: () => void; onSaved: () 
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head"><h3>Complete {props.wo.woNumber}</h3><button type="button" className="icon-btn" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">
@@ -283,7 +283,7 @@ function BomModal(props: { items: InventoryItem[]; onClose: () => void; onSaved:
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 620 }}>
         <div className="modal-head"><h3>New Bill of Materials</h3><button type="button" className="icon-btn" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">
@@ -300,14 +300,14 @@ function BomModal(props: { items: InventoryItem[]; onClose: () => void; onSaved:
           </div>
           <label style={{ fontSize: 13, fontWeight: 600 }}>Components</label>
           {lines.map((l, i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 80px 80px 28px", gap: 8, alignItems: "center", marginTop: 6 }}>
-              <select value={l.componentItemId} onChange={(e) => setLine(i, "componentItemId", e.target.value)}>
+            <div key={i} className="bom-component-row">
+              <select aria-label={`Component ${i + 1}`} value={l.componentItemId} onChange={(e) => setLine(i, "componentItemId", e.target.value)}>
                 <option value="">Select item…</option>
                 {props.items.map((it) => <option key={it.id} value={it.id}>{it.code} — {it.name}</option>)}
               </select>
-              <input placeholder="Qty" type="number" step="0.01" value={l.qty} onChange={(e) => setLine(i, "qty", e.target.value)} />
-              <input placeholder="Scrap%" type="number" step="0.01" value={l.scrapPercent} onChange={(e) => setLine(i, "scrapPercent", e.target.value)} />
-              <button type="button" className="icon-btn" onClick={() => removeLine(i)} disabled={lines.length === 1}>✕</button>
+              <input aria-label={`Component ${i + 1} quantity`} placeholder="Qty" type="number" step="0.01" value={l.qty} onChange={(e) => setLine(i, "qty", e.target.value)} />
+              <input aria-label={`Component ${i + 1} scrap percent`} placeholder="Scrap%" type="number" step="0.01" value={l.scrapPercent} onChange={(e) => setLine(i, "scrapPercent", e.target.value)} />
+              <button type="button" className="icon-btn" aria-label={`Remove component ${i + 1}`} onClick={() => removeLine(i)} disabled={lines.length === 1}>✕</button>
             </div>
           ))}
           <button type="button" className="btn btn-sm" style={{ marginTop: 8 }} onClick={addLine}>+ Add component</button>

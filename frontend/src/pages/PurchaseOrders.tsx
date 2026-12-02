@@ -116,7 +116,7 @@ export default function PurchaseOrders() {
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
       {status === RECEIPTS_TAB ? (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Receipts awaiting approval">
           <table>
             <thead><tr><th>Receipt #</th><th>Purchase order</th><th>Received into</th><th>Materials received</th><th>Value</th><th></th></tr></thead>
             <tbody>
@@ -145,7 +145,7 @@ export default function PurchaseOrders() {
           </table>
         </div>
       ) : (
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase orders">
         <table>
           <thead><tr><th>PO #</th><th>Supplier</th><th>Expected</th><th>Total</th><th>Status</th><th></th></tr></thead>
           <tbody>
@@ -185,7 +185,7 @@ export default function PurchaseOrders() {
       )}
 
       {viewing && (
-        <div className="modal-overlay" onClick={() => setViewing(null)}>
+        <div className="modal-overlay">
           <div className="modal procurement-modal" style={{ width: "min(760px, calc(100vw - 40px))" }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
@@ -195,7 +195,7 @@ export default function PurchaseOrders() {
               <span className={`badge ${badge(viewing.status)}`}>{viewing.status.replace(/_/g, " ")}</span>
             </div>
             <div className="modal-body">
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase order lines">
                 <table>
                   <thead><tr><th>Item</th><th>Qty</th><th>Received</th><th>Unit price</th><th>Tax %</th><th>Total</th></tr></thead>
                   <tbody>
@@ -290,7 +290,7 @@ function DraftPoModal(props: { po: PurchaseOrder | null; warehouses: Warehouse[]
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal procurement-modal" style={{ width: "min(760px, calc(100vw - 40px))" }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head"><h3>{props.po ? `Edit draft · ${props.po.poNumber}` : "New purchase order"}</h3><button type="button" className="icon-btn" aria-label="Close" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">
@@ -308,7 +308,7 @@ function DraftPoModal(props: { po: PurchaseOrder | null; warehouses: Warehouse[]
             <button type="button" className="btn btn-sm" disabled={saving || excelBusy || !props.items.length} onClick={() => exportExcel(true)}>⭳ Download template</button>
             <button type="button" className="btn btn-sm" disabled={saving || excelBusy} onClick={() => exportExcel(false)}>⭳ Download Excel</button>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase order draft lines">
             <table>
               <thead><tr><th>Item</th><th>Quantity</th><th></th></tr></thead>
               <tbody>
@@ -357,7 +357,7 @@ function OrderPoModal(props: { po: PurchaseOrder; suppliers: Supplier[]; items: 
     finally { setSaving(false); }
   }
 
-  return <div className="modal-overlay" onClick={props.onClose}>
+  return <div className="modal-overlay">
     <form className="modal procurement-modal" style={{ width: "min(820px, calc(100vw - 40px))" }} onClick={event => event.stopPropagation()} onSubmit={submit}>
       <div className="modal-head"><h3>Mark ordered · {props.po.poNumber}</h3><button type="button" className="icon-btn" aria-label="Close" onClick={props.onClose}>✕</button></div>
       <div className="modal-body">
@@ -369,7 +369,7 @@ function OrderPoModal(props: { po: PurchaseOrder; suppliers: Supplier[]; items: 
           <div className="field"><label>Expected delivery</label><input type="date" value={expectedDate} onChange={event => setExpectedDate(event.target.value)} /></div>
         </div>
         <div className="field"><label>Currency *</label><input required minLength={3} maxLength={3} value={currencyCode} onChange={event => setCurrencyCode(event.target.value.toUpperCase())} /></div>
-        <div className="table-wrap"><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price *</th><th>Tax %</th></tr></thead><tbody>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase order prices"><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price *</th><th>Tax %</th></tr></thead><tbody>
           {rows.map((row, index) => <tr key={row.lineId}><td>{props.items.find(item => item.id === row.itemId)?.name ?? row.itemId}</td><td>{row.qty}</td>
             <td><input aria-label={`Unit price ${index + 1}`} type="number" required min="0.0001" step="0.0001" value={row.unitPrice} style={{ width: 110 }} onChange={event => setRows(current => current.map((entry, position) => position === index ? { ...entry, unitPrice: event.target.value } : entry))} /></td>
             <td><input aria-label={`Tax rate ${index + 1}`} type="number" min={0} max={100} step="0.0001" value={row.taxRatePercent} style={{ width: 90 }} onChange={event => setRows(current => current.map((entry, position) => position === index ? { ...entry, taxRatePercent: event.target.value } : entry))} /></td>
@@ -396,7 +396,7 @@ function RejectPoModal(props: { po: PurchaseOrder; onClose: () => void; onDone: 
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head"><h3>Reject {props.po.poNumber}</h3><button type="button" className="icon-btn" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">

@@ -28,6 +28,9 @@ dist
 # Deployment artifacts
 .copilot-azure/
 frontend_deploy.zip
+
+# Generated responsive-audit screenshots (regenerate with frontend/tests/responsive/audit.mjs)
+docs/responsive-audit/**/*.png
 *.zip
 
 # Local python packages

@@ -188,12 +188,12 @@ export default function ProjectDetail() {
 
       <div className="card" style={{ marginTop: 12 }}>
         <div className="card-pad">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+          <div className="page-head" style={{ marginBottom: 0 }}>
             <div>
               <h1 className="page-title" style={{ fontSize: 22 }}>{project.name}</h1>
               <div className="cell-code" style={{ fontSize: 13 }}>{project.code}</div>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className="head-actions">
               <span className={`badge ${pb.cls}`}><span className="dot" />{pb.label}</span>
               {canEdit && <button className="btn btn-sm" onClick={() => setShowEdit(true)}>Edit</button>}
               {canDelete && <button className="btn btn-sm danger" disabled={deleting} onClick={onDelete}>{deleting ? "Deleting…" : "Delete"}</button>}
@@ -268,6 +268,7 @@ export default function ProjectDetail() {
         {tasks.length === 0 ? (
           <div className="empty">No tasks yet. Create the first task for this project.</div>
         ) : (
+          <div className="table-scroll" role="region" aria-label="Project tasks and subtasks" tabIndex={0}>
           <table>
             <thead>
               <tr>
@@ -283,6 +284,7 @@ export default function ProjectDetail() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </CollapsibleCard>
 
@@ -388,7 +390,7 @@ function TaskModal(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>{title}</h3>
@@ -514,7 +516,7 @@ function ProjectEditModal(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>Edit Project</h3>

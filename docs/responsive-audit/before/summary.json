@@ -1,0 +1,21 @@
+{
+  "phase": "before",
+  "baseUrl": "http://127.0.0.1:5174",
+  "routes": 19,
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    1024,
+    1366,
+    1440,
+    1920
+  ],
+  "cases": 152,
+  "screenshots": 768,
+  "majorFailures": 260,
+  "executionErrors": 0,
+  "interactionFailures": 233,
+  "smallTouchTargets": 4400
+}

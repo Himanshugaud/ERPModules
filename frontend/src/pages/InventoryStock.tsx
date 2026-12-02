@@ -113,7 +113,7 @@ export default function InventoryStock() {
         </div>
       </div>
 
-      <div className="kpis" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+      <div className="kpis stock-kpis">
         <div className="kpi"><div className="label">Stock Lines</div><div className="value">{levels.length}</div></div>
         <div className="kpi"><div className="label">Inventory Value</div><div className="value">₹{money(totalValue)}</div></div>
         <div className="kpi"><div className="label">Below Reorder</div><div className="value" style={{ color: lowCount ? "var(--amber)" : undefined }}>{lowCount}</div></div>
@@ -155,7 +155,7 @@ export default function InventoryStock() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Stock records">
         {tab === "receipts" ? (
           <table><thead><tr><th>Receipt #</th><th>PO #</th><th>Warehouse</th><th>Status</th><th></th></tr></thead><tbody>
             {loading ? <tr><td colSpan={5}><div className="empty">Loading...</div></td></tr> : receipts.length === 0 ? <tr><td colSpan={5}><div className="empty">No receipts waiting for approval.</div></td></tr> : receipts.map(receipt => <tr key={receipt.id}>
@@ -368,7 +368,7 @@ function GoodsReceiptModal(props: { items: InventoryItem[]; warehouses: Warehous
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal procurement-modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ width: "min(860px, calc(100vw - 40px))" }}>
         <div className="modal-head">
           <h3>Goods Receipt</h3>
@@ -418,7 +418,7 @@ function GoodsReceiptModal(props: { items: InventoryItem[]; warehouses: Warehous
                   {rows.length === 0 ? (
                     <div className="empty">All items on this purchase order have already been received.</div>
                   ) : (
-                    <div className="table-wrap">
+                    <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase receipt lines">
                       <table>
                         <thead>
                           <tr><th>Item</th><th>Ordered</th><th>Received</th><th>Remaining</th><th>Receiving Qty</th><th>Unit Cost</th><th>Batch #</th><th>Amount</th></tr>
@@ -473,7 +473,7 @@ function GoodsReceiptModal(props: { items: InventoryItem[]; warehouses: Warehous
                 <input type="date" value={receivedDate} onChange={(e) => setReceivedDate(e.target.value)} />
               </div>
 
-              <div className="table-wrap">
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Manual receipt lines">
                 <table>
                   <thead><tr><th>Item</th><th>Qty</th><th>Unit Cost</th><th>Batch #</th><th>Amount</th><th /></tr></thead>
                   <tbody>
@@ -560,7 +560,7 @@ function TxnModal(props: { kind: TxnKind; items: InventoryItem[]; warehouses: Wa
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ maxWidth: 640 }}>
         <div className="modal-head">
           <h3>{title}</h3>
@@ -601,14 +601,14 @@ function TxnModal(props: { kind: TxnKind; items: InventoryItem[]; warehouses: Wa
 
           <label style={{ fontSize: 13, fontWeight: 600 }}>Lines</label>
           {lines.map((l, i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 90px 28px", gap: 8, alignItems: "center", marginTop: 6 }}>
-              <select value={l.itemId} onChange={(e) => setLine(i, "itemId", e.target.value)}>
+            <div key={i} className={`stock-line-row ${kind === "adjust" ? "is-adjustment" : ""}`}>
+              <select aria-label={`Line ${i + 1} item`} value={l.itemId} onChange={(e) => setLine(i, "itemId", e.target.value)}>
                 <option value="">Select item…</option>
                 {props.items.map((it) => <option key={it.id} value={it.id}>{it.code} — {it.name}</option>)}
               </select>
-              <input placeholder={kind === "adjust" ? "±Qty" : "Qty"} type="number" step="0.01" value={l.qty} onChange={(e) => setLine(i, "qty", e.target.value)} />
-              {kind === "adjust" && <input placeholder="Cost" type="number" step="0.01" value={l.unitCost} onChange={(e) => setLine(i, "unitCost", e.target.value)} />}
-              <button type="button" className="icon-btn" onClick={() => removeLine(i)} disabled={lines.length === 1}>✕</button>
+              <input aria-label={`Line ${i + 1} quantity`} placeholder={kind === "adjust" ? "±Qty" : "Qty"} type="number" step="0.01" value={l.qty} onChange={(e) => setLine(i, "qty", e.target.value)} />
+              {kind === "adjust" && <input aria-label={`Line ${i + 1} cost`} placeholder="Cost" type="number" step="0.01" value={l.unitCost} onChange={(e) => setLine(i, "unitCost", e.target.value)} />}
+              <button type="button" className="icon-btn" aria-label={`Remove line ${i + 1}`} onClick={() => removeLine(i)} disabled={lines.length === 1}>✕</button>
             </div>
           ))}
           <button type="button" className="btn btn-sm" style={{ marginTop: 8 }} onClick={addLine}>+ Add line</button>

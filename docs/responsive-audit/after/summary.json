@@ -1,0 +1,21 @@
+{
+  "phase": "after",
+  "baseUrl": "http://localhost:5173",
+  "routes": 19,
+  "widths": [
+    320,
+    375,
+    430,
+    768,
+    1024,
+    1366,
+    1440,
+    1920
+  ],
+  "cases": 152,
+  "screenshots": 840,
+  "majorFailures": 0,
+  "executionErrors": 0,
+  "interactionFailures": 0,
+  "smallTouchTargets": 0
+}

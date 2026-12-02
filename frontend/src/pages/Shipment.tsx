@@ -73,7 +73,7 @@ export default function Shipment() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Shipments">
         <table>
           <thead>
             <tr><th>Transfer #</th><th>Project</th><th>From</th><th>To (Destination)</th><th>Vehicle &amp; driver</th><th>Lines</th><th>Status</th><th></th></tr>
@@ -131,7 +131,7 @@ export default function Shipment() {
       )}
 
       {docsFor?.projectId && (
-        <div className="modal-overlay" onClick={() => setDocsFor(null)}>
+        <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div><h3>Transport documents</h3><div className="muted" style={{ fontSize: 13 }}>{docsFor.number} · {projectName(docsFor.projectId)}</div></div>
@@ -180,7 +180,7 @@ function DispatchModal(props: { transfer: InventoryDocument; destination: string
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" style={{ maxWidth: 560 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <div><h3>Arrange transport &amp; dispatch</h3><div className="muted" style={{ fontSize: 13 }}>{props.transfer.number} → {props.destination}</div></div>

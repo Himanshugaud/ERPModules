@@ -45,7 +45,7 @@ export default function InventorySuppliers() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Suppliers">
         <table>
           <thead><tr><th>Supplier</th><th>Code</th><th>Email</th><th>Phone</th><th>Status</th><th></th></tr></thead>
           <tbody>
@@ -104,7 +104,7 @@ function SupplierModal(props: { mode: "create" | "edit"; supplier?: Supplier; on
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>{editing ? "Edit Supplier" : "Add Supplier"}</h3>

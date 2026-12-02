@@ -142,7 +142,7 @@ export default function SheetCreator({ project, catalog, warehouses, asDraft, ty
 
   if (!type) {
     return (
-      <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-overlay">
         <div className="modal" onClick={(e) => e.stopPropagation()}>
           <div className="modal-body"><div className="empty">No requirement sheet types are set up yet.</div></div>
           <div className="modal-foot"><button className="btn" onClick={onClose}>Close</button></div>
@@ -152,7 +152,7 @@ export default function SheetCreator({ project, catalog, warehouses, asDraft, ty
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay">
       <form className="modal" style={{ maxWidth: 980, width: "96vw" }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <div>
@@ -236,7 +236,7 @@ export default function SheetCreator({ project, catalog, warehouses, asDraft, ty
                 </button>
                 {isOpen && (
                   items.length === 0 ? <div className="muted" style={{ padding: "10px 14px", fontSize: 13 }}>No items in this section yet — add items to the matching category under Inventory → Items.</div> : (
-                    <div className="sheet-rows">
+                    <div className="sheet-rows" role="region" aria-label={`${section.name} materials`} tabIndex={0}>
                       <div className="sheet-row head"><span>Item</span><span>Unit</span><span>Qty</span><span>Remark</span></div>
                       {items.map((i) => (
                         <div key={i.id} className={`sheet-row ${Number(qty[i.id]) > 0 ? "filled" : ""}`}>

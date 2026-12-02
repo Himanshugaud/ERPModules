@@ -61,7 +61,7 @@ export default function Employees() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Employees">
         <table>
           <thead>
             <tr><th>Name</th><th>Email</th><th>Username</th><th>Job Title</th><th>Department</th><th>Status</th><th></th></tr>
@@ -95,7 +95,7 @@ export default function Employees() {
       </div>
 
       {profile && (
-        <div className="modal-overlay" onClick={() => setProfile(null)}>
+        <div className="modal-overlay">
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <h3>Employee Profile</h3>
@@ -323,7 +323,7 @@ function EmployeeModal(props: { mode: "create" | "edit"; user?: UserItem; depart
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>{editing ? "Edit Employee" : "Add Employee"}</h3>

@@ -256,7 +256,7 @@ export default function Requirements() {
       )}
 
       {documentReq?.projectId && (
-        <div className="modal-overlay" onClick={() => setDocumentReq(null)}>
+        <div className="modal-overlay">
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="requirement-documents-title" style={{ width: "min(640px, calc(100vw - 40px))" }} onClick={(event) => event.stopPropagation()}>
             <div className="modal-head">
               <span id="requirement-documents-title">Requirement Documents: {documentReq.title}</span>
@@ -388,7 +388,7 @@ function RequirementWizard(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={close}>
+    <div className="modal-overlay">
       <div className="modal" style={{ maxWidth: 640 }} onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3>{props.initial ? "Edit Requirement" : "New Requirement"} · Step {step} of 2</h3>
@@ -521,7 +521,7 @@ function ConvertModal(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3>Convert to Project</h3>

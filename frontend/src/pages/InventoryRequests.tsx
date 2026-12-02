@@ -94,7 +94,7 @@ export default function InventoryRequests() {
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
       {notice && <div className="draft-note" style={{ marginBottom: 12 }}><span className="dot" />{notice}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Material requests">
         <table>
           <thead>
             <tr><th>Req #</th><th>Project</th><th>Destination</th><th>Priority</th><th>Materials</th><th>Required</th><th>Status</th><th></th></tr>
@@ -250,7 +250,7 @@ function RequestDetailModal(props: {
   ];
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 840 }}>
         <div className="modal-head">
           <div>
@@ -284,7 +284,7 @@ function RequestDetailModal(props: {
           {r.rejectionReason && <div className="form-error" style={{ marginTop: 14 }}>Rejected: {r.rejectionReason}</div>}
 
           <label style={{ fontSize: 13, fontWeight: 600, marginTop: 18, display: "block" }}>Materials</label>
-          <div className="table-wrap" style={{ marginTop: 6 }}>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Requested materials" style={{ marginTop: 6 }}>
             <table>
               <thead><tr><th>Item</th>{r.sheetType && <th>Section</th>}<th>Qty</th><th>UOM</th><th>Note</th><th>Stock Available</th></tr></thead>
               <tbody>
@@ -318,7 +318,7 @@ function RequestDetailModal(props: {
                 )}
               </div>
               {fabError && <div className="form-error" style={{ marginTop: 6 }}>{fabError}</div>}
-              <div className="table-wrap" style={{ marginTop: 6 }}>
+              <div className="table-wrap" tabIndex={0} role="region" aria-label="Fabrication orders" style={{ marginTop: 6 }}>
                 <table>
                   <thead><tr><th>WO #</th><th>Item</th><th>Qty to make</th><th>Status</th></tr></thead>
                   <tbody>
@@ -342,7 +342,7 @@ function RequestDetailModal(props: {
           ) : shipments.length === 0 ? (
             <div className="empty" style={{ padding: 20 }}>No shipments arranged yet.</div>
           ) : (
-            <div className="table-wrap" style={{ marginTop: 6 }}>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Shipment history" style={{ marginTop: 6 }}>
               <table>
                 <thead><tr><th>Transfer #</th><th>From → To</th><th>Status</th><th>Materials shipped</th></tr></thead>
                 <tbody>
@@ -429,7 +429,7 @@ function CreatePoModal(props: { requirement: MaterialRequirement; warehouses: Wa
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal procurement-modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ width: "min(820px, calc(100vw - 40px))" }}>
         <div className="modal-head">
           <h3>Draft Purchase Order · {props.requirement.reqNumber}</h3>
@@ -454,7 +454,7 @@ function CreatePoModal(props: { requirement: MaterialRequirement; warehouses: Wa
           {rows.length === 0 ? (
             <div className="empty" style={{ padding: 20 }}>Every line already has a purchase order.</div>
           ) : (
-            <div className="table-wrap" style={{ marginTop: 6 }}>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase order material selection" style={{ marginTop: 6 }}>
               <table>
                 <thead><tr><th></th><th>Item</th><th>Requested</th><th>At warehouse</th><th>Missing</th><th>Draft qty</th></tr></thead>
                 <tbody>
@@ -462,7 +462,7 @@ function CreatePoModal(props: { requirement: MaterialRequirement; warehouses: Wa
                     const inStock = warehouseStock[r.itemId] ?? 0;
                     return (
                       <tr key={r.lineId}>
-                        <td><input type="checkbox" checked={r.include} disabled={r.shortage <= 0} onChange={() => setRow(r.lineId, { include: !r.include })} /></td>
+                        <td><label className="check-target"><input aria-label="Include in purchase order" type="checkbox" checked={r.include} disabled={r.shortage <= 0} onChange={() => setRow(r.lineId, { include: !r.include })} /></label></td>
                         <td>
                           <div className="cell-title">{itemMap[r.itemId]?.name ?? r.itemId}</div>
                           <div className="cell-code">{itemMap[r.itemId]?.code ?? ""}{uomMap[props.requirement.lines.find((l) => l.id === r.lineId)?.uomId ?? ""]?.code ? ` · ${uomMap[props.requirement.lines.find((l) => l.id === r.lineId)?.uomId ?? ""].code}` : ""}</div>
@@ -579,7 +579,7 @@ function ArrangeTransferModal(props: { requirement: MaterialRequirement; warehou
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal procurement-modal" onClick={(e) => e.stopPropagation()} onSubmit={submit} style={{ width: "min(760px, calc(100vw - 40px))" }}>
         <div className="modal-head">
           <h3>Ready to Ship · {props.requirement.reqNumber}</h3>
@@ -610,7 +610,7 @@ function ArrangeTransferModal(props: { requirement: MaterialRequirement; warehou
           {loadingHistory ? (
             <div className="skeleton" style={{ height: 60, marginTop: 6 }} />
           ) : (
-            <div className="table-wrap" style={{ marginTop: 6 }}>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Shipment material selection" style={{ marginTop: 6 }}>
               <table>
                 <thead><tr><th></th><th>Item</th><th>Requested</th><th>Remaining</th><th>Ship Qty</th><th>Available at source</th></tr></thead>
                 <tbody>
@@ -620,7 +620,7 @@ function ArrangeTransferModal(props: { requirement: MaterialRequirement; warehou
                     const shortfall = available !== null && shipQty > available;
                     return (
                       <tr key={l.itemId}>
-                        <td><input type="checkbox" checked={l.include} disabled={l.remainingQty <= 0} onChange={() => toggleLine(l.itemId)} /></td>
+                        <td><label className="check-target"><input aria-label="Include in shipment" type="checkbox" checked={l.include} disabled={l.remainingQty <= 0} onChange={() => toggleLine(l.itemId)} /></label></td>
                         <td>
                           <div className="cell-title">{itemMap[l.itemId]?.name ?? l.itemId}</div>
                           <div className="cell-code">{itemMap[l.itemId]?.code ?? ""} · {uomMap[l.uomId ?? ""]?.code ?? ""}</div>

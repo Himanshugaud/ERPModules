@@ -1,0 +1,227 @@
+[
+  {
+    "name": "anonymous-route",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "restricted-route",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "logout",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "expired-token",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "401-logout",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "client-create",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/clients",
+        "body": {
+          "name": "Responsive audit client with a long construction company name",
+          "code": "AUDIT-NEW-CLIENT",
+          "status": "ACTIVE"
+        }
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "client-edit",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "PUT",
+        "path": "/clients/10000000-0000-4000-8000-000000000060",
+        "body": {
+          "name": "Responsive audit client with a long construction company name",
+          "email": "client.relationships.and.procurement@example.test",
+          "phone": "+91 98765 43210",
+          "status": "ACTIVE"
+        }
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "stock-validation",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "procurement-submit",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/purchase-orders/10000000-0000-4000-8000-000000000170/submit",
+        "body": null
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "navigation-keyboard",
+    "width": 320,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "anonymous-route",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "restricted-route",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "logout",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "expired-token",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "401-logout",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "client-create",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/clients",
+        "body": {
+          "name": "Responsive audit client with a long construction company name",
+          "code": "AUDIT-NEW-CLIENT",
+          "status": "ACTIVE"
+        }
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "client-edit",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "PUT",
+        "path": "/clients/10000000-0000-4000-8000-000000000060",
+        "body": {
+          "name": "Responsive audit client with a long construction company name",
+          "email": "client.relationships.and.procurement@example.test",
+          "phone": "+91 98765 43210",
+          "status": "ACTIVE"
+        }
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "stock-validation",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [],
+    "unknown": [],
+    "errors": []
+  },
+  {
+    "name": "procurement-submit",
+    "width": 1440,
+    "height": 900,
+    "passed": true,
+    "writes": [
+      {
+        "method": "POST",
+        "path": "/purchase-orders/10000000-0000-4000-8000-000000000170/submit",
+        "body": null
+      }
+    ],
+    "unknown": [],
+    "errors": []
+  }
+]

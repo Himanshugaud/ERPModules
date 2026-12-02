@@ -190,7 +190,7 @@ export default function InventoryItems() {
                 {fab > 0 && <span className="badge blue">{fab} fabricated</span>}
               </div>
               {expanded && (
-                <div className="table-wrap" style={{ border: "none", borderRadius: 0 }}>
+                <div className="table-wrap" tabIndex={0} role="region" aria-label={`${g.label} items`} style={{ border: "none", borderRadius: 0 }}>
                   <table>
                     <thead><tr><th style={{ width: 150 }}>Code</th><th>Item</th><th style={{ width: 70 }}>Unit</th><th style={{ width: 130 }}>Source</th><th style={{ width: 90 }}>Status</th><th style={{ width: 70 }}></th></tr></thead>
                     <tbody>
@@ -258,7 +258,7 @@ function CategoryModal(props: { categories: ItemCategory[]; onClose: () => void;
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" style={{ maxWidth: 460 }} onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head"><h3>Add Category / Sub-category</h3><button type="button" className="icon-btn" onClick={props.onClose}>✕</button></div>
         <div className="modal-body">
@@ -345,7 +345,7 @@ function ItemModal(props: {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>{editing ? "Edit Item" : "Add Item"}</h3>

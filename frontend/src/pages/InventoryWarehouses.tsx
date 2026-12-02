@@ -45,7 +45,7 @@ export default function InventoryWarehouses() {
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
 
-      <div className="table-wrap">
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Warehouses">
         <table>
           <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Address</th><th>Status</th><th></th></tr></thead>
           <tbody>
@@ -103,7 +103,7 @@ function WarehouseModal(props: { mode: "create" | "edit"; wh?: Warehouse; onClos
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>{editing ? "Edit Warehouse" : "Add Warehouse"}</h3>

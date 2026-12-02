@@ -130,7 +130,7 @@ function ChangePasswordModal(props: { onClose: () => void }) {
   }
 
   return (
-    <div className="modal-overlay" onClick={props.onClose}>
+    <div className="modal-overlay">
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
         <div className="modal-head">
           <h3>Reset Password</h3>
