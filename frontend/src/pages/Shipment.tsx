@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, type InventoryDocument, type InventoryItem, type Project, type Uom, type Warehouse } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import AttachmentsPanel from "../components/AttachmentsPanel";
-import { formatDate, formatDateTime } from "../lib/ui";
+import { confirmAction, formatDate, formatDateTime } from "../lib/ui";
 
 export default function Shipment() {
   const { user } = useAuth();
@@ -47,6 +47,7 @@ export default function Shipment() {
   const projectName = (id?: string) => (id ? projects.find((p) => p.id === id)?.name ?? "—" : "—");
 
   async function receive(t: InventoryDocument) {
+    if (!confirmAction(`Confirm that ${t.number} has been delivered to site? This cannot be undone.`)) return;
     setBusyId(t.id);
     setError(null);
     try {
@@ -181,6 +182,7 @@ function DispatchModal(props: { transfer: InventoryDocument; destination: string
     e.preventDefault();
     setError(null);
     if (!form.vehicleNumber.trim() || !form.driverName.trim()) { setError("Vehicle number and driver name are required."); return; }
+    if (!confirmAction(`Dispatch ${props.transfer.number} on vehicle ${form.vehicleNumber.trim()}? It will move to In Transit and cannot be changed.`)) return;
     setSaving(true);
     try {
       await api.dispatchStockTransfer(props.transfer.id, {

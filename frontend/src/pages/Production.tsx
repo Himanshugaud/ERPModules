@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { api, ApiError, type InventoryItem, type Warehouse, type Bom, type WorkOrder, type Project } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { confirmAction } from "../lib/ui";
 
 type Tab = "fabrication" | "orders" | "boms";
 const woBadge = (s: string) => s === "COMPLETED" ? "green" : s === "RELEASED" ? "blue" : s === "CANCELLED" ? "red" : "gray";
@@ -48,6 +49,7 @@ export default function Production() {
   useEffect(() => { load(); }, []);
 
   async function doRelease(wo: WorkOrder) {
+    if (!confirmAction(`Release ${wo.woNumber} to production? This cannot be undone.`)) return;
     try { await api.releaseWorkOrder(wo.id); await load(); }
     catch (err) { setError(err instanceof ApiError ? err.message : "Unable to release."); }
   }
@@ -215,6 +217,7 @@ function CompleteModal(props: { wo: WorkOrder; onClose: () => void; onSaved: () 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!confirmAction(`Complete ${props.wo.woNumber}? Components are consumed and the finished goods are added to stock. This cannot be undone.`)) return;
     setSaving(true);
     try {
       await api.completeWorkOrder(props.wo.id, { producedQty: Number(producedQty), scrapQty: Number(scrapQty || 0) });

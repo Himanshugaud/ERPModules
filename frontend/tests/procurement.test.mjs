@@ -82,6 +82,7 @@ function render(file, name, props, overrides, api, excel = {}) {
     useEffect: () => {},
     useRef: () => ({ current: null }),
     buildShortageRows,
+    confirmAction: () => true,
     ...excel,
     api,
     ApiError: Error

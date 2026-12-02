@@ -6,7 +6,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
 import { downloadRequirementXlsx } from "../lib/sheetExcel";
-import { formatDate, formatDateTime } from "../lib/ui";
+import { confirmAction, formatDate, formatDateTime } from "../lib/ui";
 
 type ArrangeLine = { itemId: string; uomId?: string; requestedQty: number; remainingQty: number; shipQty: string; include: boolean };
 
@@ -216,6 +216,7 @@ function RequestDetailModal(props: {
   const loadFab = () => api.workOrders({ materialRequirementId: r.id, pageSize: 50 }).then((res) => setFabOrders(res.data)).catch(() => setFabOrders([]));
 
   async function sendToFabrication() {
+    if (!confirmAction(`Send the factory-made items of ${r.reqNumber} to the fabrication team? This cannot be undone.`)) return;
     setSending(true);
     setFabError(null);
     try {
@@ -417,6 +418,7 @@ function CreatePoModal(props: { requirement: MaterialRequirement; warehouses: Wa
     if (!warehouseId) { setError("Choose a receiving warehouse."); return; }
     if (!selected.length) { setError("Select at least one material to order."); return; }
     if (selected.some((r) => !(Number(r.qty) > 0) || Number(r.qty) > r.shortage)) { setError("Enter a positive quantity no greater than the missing quantity for each material."); return; }
+    if (!confirmAction(`Create a purchase order for ${selected.length} material${selected.length === 1 ? "" : "s"} from ${props.requirement.reqNumber}?`)) return;
     setSaving(true);
     try {
       if (props.requirement.status === "SUBMITTED") await api.approveMaterialRequirement(props.requirement.id);
@@ -564,6 +566,7 @@ function ArrangeTransferModal(props: { requirement: MaterialRequirement; warehou
     if (!selected.length) { setError("Select at least one material with a quantity to ship."); return; }
     if (selected.some(line => Number(line.shipQty) > line.remainingQty)) { setError("Shipment quantity cannot exceed the remaining request quantity."); return; }
     if (shortfalls.length) { setError("Stock is not available for all selected materials at the chosen warehouse."); return; }
+    if (!confirmAction(`Mark ${props.requirement.reqNumber} ready to ship and send ${selected.length} material${selected.length === 1 ? "" : "s"} to the Transport team? It cannot be sent again.`)) return;
     setSaving(true);
     try {
       if (needsApproval) await api.approveMaterialRequirement(props.requirement.id);

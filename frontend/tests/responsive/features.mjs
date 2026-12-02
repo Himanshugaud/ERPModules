@@ -186,6 +186,40 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
     const box = await modal.boundingBox();
     assert(box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, "card fits the screen");
   });
+
+  await scenario(`purchase orders show a created date-time (${tag})`, viewport, async ({ page }) => {
+    await go(page, "/inventory/purchase-orders");
+    assert((await headers(page)).includes("Created"), "Purchase Orders needs Created");
+    assert.match(await page.locator("tbody tr").first().innerText(), /\d{4}.*\d{1,2}:\d{2}/, "PO row shows a time");
+  });
+
+  await scenario(`irreversible actions ask for confirmation first (${tag})`, viewport, async ({ page, writes }) => {
+    const messages = [];
+    let accept = false;
+    page.on("dialog", (dialog) => { messages.push(dialog.message()); return accept ? dialog.accept() : dialog.dismiss(); });
+    await go(page, "/shipment");
+    await page.getByText("In Transit", { exact: true }).click();
+    const confirmDelivery = page.getByRole("button", { name: "Confirm Delivery" }).first();
+    await confirmDelivery.click();
+    await page.waitForTimeout(300);
+    assert.match(messages.at(-1) ?? "", /delivered to site/, "delivery asks first");
+    assert.equal(writes.filter((write) => write.path.endsWith("/receive")).length, 0, "cancelling sends nothing");
+    accept = true;
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith("/receive")), confirmDelivery.click()]);
+    assert.equal(writes.filter((write) => write.path.endsWith("/receive")).length, 1, "accepting sends it once");
+
+    accept = false;
+    await go(page, "/inventory/purchase-orders");
+    for (const label of ["Submit", "Approve", "Close"]) {
+      const button = page.getByRole("button", { name: label, exact: true }).first();
+      if (!await button.count()) continue;
+      const before = messages.length;
+      await button.click();
+      await page.waitForTimeout(200);
+      assert.equal(messages.length, before + 1, `${label} asks first`);
+    }
+    assert.equal(writes.filter((write) => /\/(submit|approve|close)$/.test(write.path)).length, 0, "cancelled PO actions send nothing");
+  });
 }
 
 await browser.close();

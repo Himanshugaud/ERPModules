@@ -406,6 +406,7 @@ try {
       const unknown = [];
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
+      page.on("dialog", dialog => dialog.accept());
       await context.route("**/api/v1/**", async intercepted => {
         const request = intercepted.request();
         const apiPath = new URL(request.url()).pathname.split("/api/v1")[1];

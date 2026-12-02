@@ -62,6 +62,10 @@ export function formatDateTime(iso?: string): string {
   return d.toLocaleString(undefined, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+// Guards actions that cannot be undone from a mistaken click.
+export function confirmAction(message: string): boolean {
+  return window.confirm(message);
+}
 
 export function formatFileSize(bytes?: number): string {
   if (!bytes || bytes < 0) return "—";

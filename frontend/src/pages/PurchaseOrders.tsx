@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, type PurchaseOrder, type Supplier, type InventoryItem, type Warehouse, type InventoryDocument } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { formatDate } from "../lib/ui";
+import { confirmAction, formatDate, formatDateTime } from "../lib/ui";
 import { downloadPurchaseOrderXlsx, parsePurchaseOrderXlsx } from "../lib/sheetExcel";
 
 const STATUS_TABS: { value: string; label: string }[] = [
@@ -75,7 +75,8 @@ export default function PurchaseOrders() {
   }, []);
   useEffect(() => { load(); }, [status]);
 
-  async function act(po: PurchaseOrder, fn: () => Promise<unknown>, failure: string) {
+  async function act(po: PurchaseOrder, fn: () => Promise<unknown>, failure: string, confirmText?: string) {
+    if (confirmText && !confirmAction(confirmText)) return;
     setBusyId(po.id);
     setError(null);
     try { await fn(); await load(); }
@@ -83,7 +84,8 @@ export default function PurchaseOrders() {
     finally { setBusyId(null); }
   }
 
-  async function actReceipt(g: InventoryDocument, fn: () => Promise<unknown>, failure: string) {
+  async function actReceipt(g: InventoryDocument, fn: () => Promise<unknown>, failure: string, confirmText?: string) {
+    if (confirmText && !confirmAction(confirmText)) return;
     setBusyId(g.id);
     setError(null);
     try { await fn(); await load(); }
@@ -118,12 +120,12 @@ export default function PurchaseOrders() {
       {status === RECEIPTS_TAB ? (
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Receipts awaiting approval">
           <table>
-            <thead><tr><th>Receipt #</th><th>Purchase order</th><th>Received into</th><th>Materials received</th><th>Value</th><th></th></tr></thead>
+            <thead><tr><th>Receipt #</th><th>Purchase order</th><th>Received into</th><th>Materials received</th><th>Value</th><th>Created</th><th></th></tr></thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={6}><div className="empty">Loading…</div></td></tr>
+                <tr><td colSpan={7}><div className="empty">Loading…</div></td></tr>
               ) : receipts.length === 0 ? (
-                <tr><td colSpan={6}><div className="empty">No receipts waiting for approval. Stock is updated once a receipt is approved.</div></td></tr>
+                <tr><td colSpan={7}><div className="empty">No receipts waiting for approval. Stock is updated once a receipt is approved.</div></td></tr>
               ) : receipts.map((g) => (
                 <tr key={g.id}>
                   <td>{g.number}</td>
@@ -131,11 +133,12 @@ export default function PurchaseOrders() {
                   <td>{warehouses.find((w) => w.id === g.warehouseId)?.name ?? "—"}</td>
                   <td>{(g.lines ?? []).map((l) => `${itemMap[l.itemId]?.name ?? l.itemId} ×${l.qty}`).join(", ")}</td>
                   <td>{g.totalValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(g.createdAt)}</td>
                   <td>
                     {canApprove ? (
                       <div className="row-actions">
-                        <button className="btn btn-sm primary" disabled={busyId === g.id} onClick={() => actReceipt(g, () => api.approveGoodsReceipt(g.id), "Unable to approve the receipt.")}>Approve &amp; add to stock</button>
-                        <button className="btn btn-sm danger" disabled={busyId === g.id} onClick={() => { if (window.confirm(`Reject receipt ${g.number}? Stock will not be updated.`)) actReceipt(g, () => api.rejectGoodsReceipt(g.id), "Unable to reject the receipt."); }}>Reject</button>
+                        <button className="btn btn-sm primary" disabled={busyId === g.id} onClick={() => actReceipt(g, () => api.approveGoodsReceipt(g.id), "Unable to approve the receipt.", `Approve receipt ${g.number} and add the materials to stock? This cannot be undone.`)}>Approve &amp; add to stock</button>
+                        <button className="btn btn-sm danger" disabled={busyId === g.id} onClick={() => actReceipt(g, () => api.rejectGoodsReceipt(g.id), "Unable to reject the receipt.", `Reject receipt ${g.number}? Stock will not be updated. This cannot be undone.`)}>Reject</button>
                       </div>
                     ) : <span className="muted">Awaiting approval</span>}
                   </td>
@@ -147,16 +150,17 @@ export default function PurchaseOrders() {
       ) : (
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Purchase orders">
         <table>
-          <thead><tr><th>PO #</th><th>Supplier</th><th>Expected</th><th>Total</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>PO #</th><th>Supplier</th><th>Created</th><th>Expected</th><th>Total</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {loading ? (
-              [...Array(3)].map((_, i) => <tr key={i}>{[...Array(6)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: 90 }} /></td>)}</tr>)
+              [...Array(3)].map((_, i) => <tr key={i}>{[...Array(7)].map((__, j) => <td key={j}><div className="skeleton" style={{ height: 14, width: 90 }} /></td>)}</tr>)
             ) : orders.length === 0 ? (
-              <tr><td colSpan={6}><div className="empty">No purchase orders here.</div></td></tr>
+              <tr><td colSpan={7}><div className="empty">No purchase orders here.</div></td></tr>
             ) : orders.map((po) => (
               <tr key={po.id} className="clickable" onClick={() => setViewing(po)}>
                 <td>{po.poNumber}</td>
                 <td>{supplierMap[po.supplierId ?? ""]?.name ?? "Not assigned"}</td>
+                <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(po.createdAt)}</td>
                 <td>{formatDate(po.expectedDate)}</td>
                 <td>{PRICED_PO_STATUSES.has(po.status) ? `${po.currencyCode ?? ""} ${po.totalAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "Not priced"}</td>
                 <td><span className={`badge ${badge(po.status)}`}>{po.status.replace(/_/g, " ")}</span></td>
@@ -164,17 +168,17 @@ export default function PurchaseOrders() {
                   <div className="row-actions">
                     {po.status === "DRAFT" && canUpdate && <>
                       <button className="btn btn-sm" onClick={() => setEditing(po)}>Edit draft</button>
-                      <button className="btn btn-sm primary" disabled={busyId === po.id} onClick={() => act(po, () => api.submitPurchaseOrder(po.id), "Unable to submit the purchase order.")}>Submit</button>
+                      <button className="btn btn-sm primary" disabled={busyId === po.id} onClick={() => act(po, () => api.submitPurchaseOrder(po.id), "Unable to submit the purchase order.", `Submit ${po.poNumber} for approval? It can no longer be edited.`)}>Submit</button>
                     </>}
                     {po.status === "PENDING_APPROVAL" && canApprove && (
                       <>
-                        <button className="btn btn-sm primary" disabled={busyId === po.id} onClick={() => act(po, () => api.approvePurchaseOrder(po.id), "Unable to approve the purchase order.")}>Approve</button>
+                        <button className="btn btn-sm primary" disabled={busyId === po.id} onClick={() => act(po, () => api.approvePurchaseOrder(po.id), "Unable to approve the purchase order.", `Approve ${po.poNumber}? This cannot be undone.`)}>Approve</button>
                         <button className="btn btn-sm danger" onClick={() => setRejecting(po)}>Reject</button>
                       </>
                     )}
                     {po.status === "APPROVED" && canUpdate && <button className="btn btn-sm primary" disabled={busyId === po.id} onClick={() => setOrdering(po)}>Mark ordered</button>}
                     {(po.status === "ORDERED" || po.status === "PARTIALLY_RECEIVED") && canReceive && <Link className="btn btn-sm primary" to={`/inventory/stock?receivePo=${po.id}`}>Receive at Stock</Link>}
-                    {po.status === "RECEIVED" && canClose && <button className="btn btn-sm" disabled={busyId === po.id} onClick={() => act(po, () => api.closePurchaseOrder(po.id), "Unable to close the purchase order.")}>Close</button>}
+                    {po.status === "RECEIVED" && canClose && <button className="btn btn-sm" disabled={busyId === po.id} onClick={() => act(po, () => api.closePurchaseOrder(po.id), "Unable to close the purchase order.", `Close ${po.poNumber}? This cannot be undone.`)}>Close</button>}
                   </div>
                 </td>
               </tr>
@@ -190,7 +194,7 @@ export default function PurchaseOrders() {
             <div className="modal-head">
               <div>
                 <h3>{viewing.poNumber}</h3>
-                <div className="muted" style={{ fontSize: 13 }}>{supplierMap[viewing.supplierId ?? ""]?.name ?? "Not assigned"}</div>
+                <div className="muted" style={{ fontSize: 13 }}>{supplierMap[viewing.supplierId ?? ""]?.name ?? "Not assigned"} · Created {formatDateTime(viewing.createdAt)}</div>
               </div>
               <span className={`badge ${badge(viewing.status)}`}>{viewing.status.replace(/_/g, " ")}</span>
             </div>
@@ -347,6 +351,7 @@ function OrderPoModal(props: { po: PurchaseOrder; suppliers: Supplier[]; items: 
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!supplierId || rows.some(row => !(Number(row.unitPrice) > 0))) { setError("Select a supplier and enter a positive price for each item."); return; }
+    if (!confirmAction(`Mark ${props.po.poNumber} as ordered with the entered prices? Prices cannot be changed afterwards.`)) return;
     setSaving(true);
     setError(null);
     try {

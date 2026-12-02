@@ -5,7 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import AttachmentsPanel, { uploadableCategories } from "../components/AttachmentsPanel";
 import RequirementFiles from "../components/RequirementFiles";
 import { SiteFields, sitePayload, type SiteValues } from "../components/ProjectSiteCard";
-import { formatDate, formatDateTime } from "../lib/ui";
+import { confirmAction, formatDate, formatDateTime } from "../lib/ui";
 
 // Moves the draft's documents into the new project's "Requirement Attachments" folder.
 async function adoptDraftFiles(projectId: string, draftId: string): Promise<void> {
@@ -236,6 +236,7 @@ export default function Requirements() {
                       )}
                       {!r.isProjectRecord && (
                         <button className="btn btn-sm danger" onClick={() => {
+                          if (!confirmAction(`Delete the requirement "${r.title}"? This cannot be undone.`)) return;
                           if (r.status !== "CONVERTED") discardDraftFiles(r.id);
                           persist(reqs.filter((x) => x.id !== r.id));
                         }}>Delete</button>

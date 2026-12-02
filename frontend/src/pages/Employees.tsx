@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, type UserItem, type Lookup, type Role, type Permission } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { initials } from "../lib/ui";
+import { confirmAction, initials } from "../lib/ui";
 
 const EMPLOYEE_MANAGER_ROLES = ["SUPER_ADMIN", "Administrator", "Employee Manager"];
 const ACCESS_MANAGER_ROLES = ["SUPER_ADMIN", "Administrator"];
@@ -205,6 +205,7 @@ function EmployeeAccess({ userId }: { userId: string }) {
       setError("Passwords do not match.");
       return;
     }
+    if (!confirmAction("Set a new password for this employee? Their current password stops working immediately.")) return;
     setSavingPassword(true);
     try {
       await api.setUserPassword(userId, password);

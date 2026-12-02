@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, ApiError, type InventoryItem, type Warehouse, type StockLevel, type StockMovement, type PurchaseOrder, type Supplier, type Uom, type InventoryDocument } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { formatDate } from "../lib/ui";
+import { confirmAction, formatDate } from "../lib/ui";
 
 type Tab = "levels" | "low" | "movements" | "receipts";
 type TxnKind = "issue" | "transfer" | "adjust";
@@ -77,6 +77,10 @@ export default function InventoryStock() {
   }
 
   async function approveReceipt(receipt: InventoryDocument, approve: boolean) {
+    const message = approve
+      ? `Approve receipt ${receipt.number} and add the materials to stock? This cannot be undone.`
+      : `Reject receipt ${receipt.number}? Stock will not be updated. This cannot be undone.`;
+    if (!confirmAction(message)) return;
     setBusyReceipt(receipt.id);
     setError(null);
     try {
@@ -541,6 +545,8 @@ function TxnModal(props: { kind: TxnKind; items: InventoryItem[]; warehouses: Wa
     const valid = lines.filter((l) => l.itemId && l.qty);
     if (!valid.length) { setError("Add at least one line with an item and quantity."); return; }
     if (kind === "transfer" && !transportId.trim()) { setError("A transport ID is required for every transfer."); return; }
+    if (kind === "transfer" && warehouseId === toWarehouseId) { setError("Source and destination warehouses must differ."); return; }
+    if (!confirmAction(`Post this ${title.toLowerCase()}? Stock levels change immediately and this cannot be undone.`)) return;
     setSaving(true);
     try {
       if (kind === "issue") {
